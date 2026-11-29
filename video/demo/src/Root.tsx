@@ -3,6 +3,7 @@ import { Composition, Still } from "remotion";
 import { Film } from "./Film";
 import { Poster } from "./Poster";
 import { VoteFlier, VoteWide } from "./Vote";
+import { AskFlier } from "./Ask";
 import { FPS, TM } from "./lib";
 import { Promo, PROMO_TOTAL, PFPS } from "./promo/Promo";
 export const Root: React.FC = () => (<>
@@ -11,4 +12,5 @@ export const Root: React.FC = () => (<>
   <Still id="Poster" component={Poster} width={1920} height={1080} />
       <Still id="VoteFlier" component={VoteFlier} width={1080} height={1350} />
       <Still id="VoteWide" component={VoteWide} width={1920} height={1080} />
+      <Still id="AskFlier" component={AskFlier} width={1080} height={1350} />
 </>);
