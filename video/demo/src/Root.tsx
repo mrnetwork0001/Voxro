@@ -5,6 +5,7 @@ import { Poster } from "./Poster";
 import { VoteFlier, VoteWide } from "./Vote";
 import { AskFlier } from "./Ask";
 import { RecapFlier } from "./Recap";
+import { NextFlier } from "./Next";
 import { FPS, TM } from "./lib";
 import { Promo, PROMO_TOTAL, PFPS } from "./promo/Promo";
 export const Root: React.FC = () => (<>
@@ -15,4 +16,5 @@ export const Root: React.FC = () => (<>
       <Still id="VoteWide" component={VoteWide} width={1920} height={1080} />
       <Still id="AskFlier" component={AskFlier} width={1080} height={1350} />
       <Still id="RecapFlier" component={RecapFlier} width={1080} height={1350} />
+      <Still id="NextFlier" component={NextFlier} width={1080} height={1350} />
 </>);
