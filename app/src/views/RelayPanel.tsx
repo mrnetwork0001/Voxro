@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { enableNotifications, listenNotifications, readChannelRecord, type Notice } from '../chain/relay.ts';
+import { useEffect, useState } from 'react';
+import { enableNotifications, readChannelRecord, type Notice } from '../chain/relay.ts';
+import { demoAlert, startAlerts, stopAlerts, useAlerts, useListener } from '../chain/alerts.ts';
 import { Badge, Button, Note, Panel } from '../components/ui.tsx';
 import { fmtMoney } from '../format.ts';
 import { useI18n } from '../i18n.tsx';
@@ -8,70 +9,51 @@ import tapeoutMark from '../assets/tapeout-mark.svg';
 
 type Status = 'checking' | 'off' | 'ready' | 'listening' | 'error';
 
-/** TapeRelay (TAP-14) instant notifications for an inbox the connected wallet holds. */
+/** TapeRelay (TAP-14) instant notifications for an inbox the connected wallet holds. The listener itself
+ *  lives in chain/alerts.ts, so it keeps running (and alerting) after the recipient leaves this page. */
 export function RelayPanel({ inbox }: { inbox: InboxView }) {
   const { t } = useI18n();
-  const [status, setStatus] = useState<Status>('checking');
-  const [detail, setDetail] = useState('');
+  const [record, setRecord] = useState<'checking' | 'off' | 'ready'>('checking');
+  const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [notices, setNotices] = useState<Notice[]>([]);
-  const stopRef = useRef<(() => void) | null>(null);
+  const live = useListener(inbox.id);
+  const notices = useAlerts().filter((a) => a.inboxId === inbox.id);
   const container = inbox.memberContainers[0];
   const member = inbox.memberIds[0];
+  const status: Status = live ? 'listening' : err ? 'error' : record;
+  const detail = live?.status === 'retrying' ? `${t('relay.retrying')}: ${live.detail}` : (live?.detail ?? '');
 
   useEffect(() => {
     let alive = true;
     if (!container || !member) return;
     readChannelRecord(container, member)
-      .then((r) => alive && setStatus(r ? 'ready' : 'off'))
-      .catch(() => alive && setStatus('off'));
+      .then((r) => alive && setRecord(r ? 'ready' : 'off'))
+      .catch(() => alive && setRecord('off'));
     return () => {
       alive = false;
-      stopRef.current?.();
     };
   }, [container, member]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
-    setDetail('');
+    setErr('');
     try {
       await fn();
     } catch (e) {
-      setStatus((s) => (s === 'listening' ? s : 'error'));
-      setDetail(e instanceof Error ? e.message.slice(0, 200) : String(e));
+      setErr(e instanceof Error ? e.message.slice(0, 200) : String(e));
     } finally {
       setBusy(false);
     }
   };
+  const line = (n: Pick<Notice, 'ticketId' | 'token' | 'amount'>) => `${t('relay.newMsg')} #${n.ticketId} · ${fmtMoney(n.token as Token, BigInt(n.amount))}`;
 
   const enable = () =>
     run(async () => {
       await enableNotifications(inbox);
-      setStatus('ready');
+      setRecord('ready');
     });
-
-  const listen = () =>
-    run(async () => {
-      if (typeof Notification !== 'undefined' && Notification.permission === 'default') void Notification.requestPermission();
-      stopRef.current = await listenNotifications(
-        inbox,
-        (n) => {
-          setNotices((l) => [n, ...l].slice(0, 6));
-          const line = `${t('relay.newMsg')} #${n.ticketId} · ${fmtMoney(n.token as Token, BigInt(n.amount))}`;
-          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(`@${inbox.handle} · Voxro`, { body: line });
-        },
-        (s, d) => {
-          setStatus(s === 'listening' ? 'listening' : s === 'error' ? 'listening' : 'ready');
-          setDetail(s === 'error' ? `${t('relay.retrying')}: ${d ?? ''}` : (d ?? ''));
-        },
-      );
-    });
-
-  const stop = () => {
-    stopRef.current?.();
-    stopRef.current = null;
-    setStatus('ready');
-  };
+  const listen = () => run(() => startAlerts(inbox, line));
+  const stop = () => stopAlerts(inbox.id);
 
   return (
     <Panel
@@ -111,17 +93,23 @@ export function RelayPanel({ inbox }: { inbox: InboxView }) {
               <span className="dot live" style={{ marginRight: 8 }} />
               {t('relay.listening')} {detail && <span className="muted">· {detail}</span>}
             </span>
-            <Button size="sm" variant="ghost" onClick={stop}>
-              {t('relay.stop')}
-            </Button>
+            <span className="row" style={{ gap: 6 }}>
+              <Button size="sm" variant="ghost" onClick={() => demoAlert(inbox, t('relay.test.line'))}>
+                {t('relay.test')}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={stop}>
+                {t('relay.stop')}
+              </Button>
+            </span>
           </div>
         )}
-        {status === 'error' && detail && <Note tone="warn">{detail}</Note>}
+        {status === 'error' && err && <Note tone="warn">{err}</Note>}
+        {status === 'listening' && <p className="small muted">{t('relay.anyPage')}</p>}
         {notices.length > 0 && (
           <div className="lp-log" style={{ minHeight: 0 }}>
             {notices.map((n) => (
               <div key={n.ticketId}>
-                <span className="t">#{n.ticketId}</span>
+                <span className="t">{n.ticketId < 0 ? t('relay.test') : `#${n.ticketId}`}</span>
                 {t('relay.newMsg')} · {fmtMoney(n.token as Token, BigInt(n.amount))}
               </div>
             ))}

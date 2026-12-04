@@ -61,6 +61,7 @@ const INTRO: Record<string, [titleEn: string, en: string, titleZh: string, zh: s
   card: ['What is the Card?', 'A contact card for your bio: a small website stored onchain that shows your price and a button to message you.', '名片是什么？', '放在个人简介中的联系名片：一个存储在链上的小网站，展示你的价格和发消息按钮。'],
   gallery: ['What are Circuits?', 'The logic circuits behind Voxro’s pricing. Flip the inputs to see exactly what each circuit does.', '电路是什么？', 'Voxro 定价背后的逻辑电路。切换输入即可看到每个电路的具体行为。'],
   prover: ['What is the Prover?', 'Replays every state of a circuit against the live chain to prove it behaves as documented. For the curious and for auditors.', '验证器是什么？', '将电路的每种状态与链上实际结果对照重放，证明其行为与说明一致。适合好奇的用户与审计者。'],
+  leaders: ['What is the leaderboard?', 'Every inbox ranked by its onchain reply record: how often it answers before the deadline, and how fast. The escrow keeps these numbers; nobody can edit them.', '排行榜是什么？', '按链上回复记录给每个收件箱排名：在期限内回复的比例，以及回复速度。这些数字由托管合约记录，任何人都无法修改。'],
   start: ['Create your inbox', 'A few guided steps: pick a name and a price, review the one-time cost, then confirm in your wallet. Afterwards you get a link to put in your bio.', '创建你的收件箱', '几个引导步骤：选择名字和价格，确认一次性成本，然后在钱包中确认。完成后会得到一个可放在简介中的链接。'],
 };
 

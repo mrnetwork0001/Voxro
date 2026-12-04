@@ -87,7 +87,8 @@ export interface TicketView {
   envelope: Hex;
   /** Guest lane reply key: public part from the escrow, secret only in the sender's browser ('0x' otherwise). */
   senderKey: { publicKey: Hex; secretKey: Hex };
-  reply?: { payload: Hex; digest: Hex; inboxIndex: number; timestamp: number };
+  /** `from`: the member container that sent the reply (onchain `replyFrom` once claimed). */
+  reply?: { payload: Hex; digest: Hex; inboxIndex: number; timestamp: number; from?: Address };
   settledAt?: number;
   payout?: { recipient: bigint; protocol: bigint };
 }

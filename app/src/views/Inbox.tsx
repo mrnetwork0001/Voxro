@@ -5,7 +5,7 @@ import { Addr, Badge, Button, Empty, Note, Panel, Segmented, Stat } from '../com
 import { DEPLOYED } from '../config.ts';
 import { fmtCountdown, fmtMoney, fmtTime } from '../format.ts';
 import { H, Intro } from '../help.tsx';
-import { useI18n } from '../i18n.tsx';
+import { useI18n, type MsgKey } from '../i18n.tsx';
 import { TIER_MULT } from '../circuits/catalog.ts';
 import { backend, useInboxState } from '../backend.ts';
 import type { InboxView, TicketView } from '../model.ts';
@@ -23,6 +23,47 @@ function StatusBadge({ s }: { s: TicketView['status'] }) {
   const { t } = useI18n();
   return <Badge tone={s === 'Pending' ? 'warn' : s === 'Claimed' ? 'ok' : 'neutral'}>{s === 'Pending' ? t('c.pending') : s === 'Claimed' ? t('c.claimed') : t('c.refunded')}</Badge>;
 }
+
+/** Which member of the inbox's team a container is (members are numbered in the escrow's order). */
+const memberIndex = (inbox: InboxView, container: string) => inbox.memberContainers.findIndex((c) => c.toLowerCase() === container.toLowerCase());
+
+function MemberTag({ inbox, container }: { inbox: InboxView; container: string }) {
+  const { t } = useI18n();
+  const k = memberIndex(inbox, container);
+  return (
+    <span className="row" style={{ gap: 6 }}>
+      <Badge tone={k === 0 ? 'signal' : 'neutral'}>{k < 0 ? t('team.former') : k === 0 ? t('team.primary') : t('team.member', { n: k + 1 })}</Badge>
+      <Addr value={container} />
+    </span>
+  );
+}
+
+/** The team behind an inbox: every member container, and how many paid messages each one answered. */
+function TeamPanel({ inbox, tickets }: { inbox: InboxView; tickets: TicketView[] }) {
+  const { t } = useI18n();
+  const answeredBy = new Map<string, number>();
+  for (const x of tickets) if (x.status === 'Claimed' && x.reply?.from) answeredBy.set(x.reply.from.toLowerCase(), (answeredBy.get(x.reply.from.toLowerCase()) ?? 0) + 1);
+  const waiting = tickets.filter((x) => x.status === 'Pending' && !x.reply).length;
+  return (
+    <Panel kicker={t('team.kicker')} title={inbox.memberContainers.length > 1 ? t('team.title', { n: inbox.memberContainers.length }) : t('team.solo')}>
+      <div className="list">
+        {inbox.memberContainers.map((c, k) => (
+          <div key={c} className="row between" style={{ padding: '8px 0' }}>
+            <span className="row" style={{ gap: 8 }}>
+              <Badge tone={k === 0 ? 'signal' : 'neutral'}>{k === 0 ? t('team.primary') : t('team.member', { n: k + 1 })}</Badge>
+              <Addr value={c} />
+            </span>
+            <span className="mono small">{t('team.answered', { n: answeredBy.get(c.toLowerCase()) ?? 0 })}</span>
+          </div>
+        ))}
+      </div>
+      <p className="small muted mt-s">{inbox.memberContainers.length > 1 ? t('team.hint', { n: waiting }) : t('team.soloHint')}</p>
+    </Panel>
+  );
+}
+
+type Triage = 'all' | 'waiting' | 'answered' | 'closed';
+const triageOf = (x: TicketView): Exclude<Triage, 'all'> => (x.status === 'Pending' ? (x.reply ? 'answered' : 'waiting') : x.status === 'Claimed' ? 'answered' : 'closed');
 
 function InboxTicket({ ticket, inbox, now }: { ticket: TicketView; inbox: InboxView; now: number }) {
   const { t, lang } = useI18n();
@@ -126,6 +167,14 @@ function InboxTicket({ ticket, inbox, now }: { ticket: TicketView; inbox: InboxV
               <dd className="mono">
                 i = {ticket.reply.inboxIndex} · {fmtTime(ticket.reply.timestamp)}
               </dd>
+              {ticket.reply.from && (
+                <>
+                  <dt>{t('team.by')}</dt>
+                  <dd>
+                    <MemberTag inbox={inbox} container={ticket.reply.from} />
+                  </dd>
+                </>
+              )}
               <dt>digest</dt>
               <dd>
                 <Addr value={ticket.reply.digest} />
@@ -284,6 +333,7 @@ export function Inbox({ arg }: { arg: string }) {
   const outbox = useMemo(() => (me ? state.tickets.filter((x) => x.sender.toLowerCase() === me).sort((a, b) => b.id - a.id) : []), [state.tickets, me]);
   // a wallet that only sends (no inbox of its own) lands on its Outbox unless it picked a tab
   const tab: Tab = picked ?? (owned.length === 0 && outbox.length > 0 ? 'outbox' : 'inbox');
+  const [triage, setTriage] = useState<Triage>('all');
   const setTab = (x: Tab) => {
     setPicked(x);
     history.replaceState(null, '', href('inbox', x));
@@ -350,13 +400,23 @@ export function Inbox({ arg }: { arg: string }) {
               </dl>
               {inbox.publicKey === '0x' && <PublishKey inbox={inbox} />}
             </Panel>
+            <TeamPanel inbox={inbox} tickets={inboxTickets} />
             <RelayPanel key={`relay-${inbox.id}`} inbox={inbox} />
             <InboxSettings key={inbox.id} inbox={inbox} />
           </div>
           <Panel className="flush">
+            {inboxTickets.length > 0 && (
+              <div style={{ padding: '12px 16px 0' }}>
+                <Segmented
+                  value={triage}
+                  options={(['all', 'waiting', 'answered', 'closed'] as const).map((id) => ({ id, label: `${t(`team.f.${id}` as MsgKey)} · ${id === 'all' ? inboxTickets.length : inboxTickets.filter((x) => triageOf(x) === id).length}` }))}
+                  onChange={setTriage}
+                />
+              </div>
+            )}
             <div className="list" style={{ padding: '0 16px' }}>
               {inboxTickets.length === 0 && <Empty>{t('inbox.empty')}</Empty>}
-              {inboxTickets.map((x) => (
+              {inboxTickets.filter((x) => triage === 'all' || triageOf(x) === triage).map((x) => (
                 <InboxTicket key={x.id} ticket={x} inbox={inbox} now={now} />
               ))}
             </div>

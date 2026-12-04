@@ -15,6 +15,14 @@ export const IconPulse: Icon = (p) => (
   </S>
 );
 /** Directory: stacked cards with a search lens. */
+export const IconLeaders: Icon = (p) => (
+  <S {...p}>
+    <path d="M8 21V11h8v10" />
+    <path d="M2 21v-6h6M16 21v-8h6v8" />
+    <path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" />
+  </S>
+);
+
 export const IconDirectory: Icon = (p) => (
   <S {...p}>
     <path d="M4 5h11M4 10h7M4 15h6" />

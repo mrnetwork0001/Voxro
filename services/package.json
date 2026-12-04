@@ -11,13 +11,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@voxro/sdk": "workspace:*",
     "viem": "^2.21.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
     "typescript": "*",
-    "vitest": "*",
-    "@types/node": "^26.6.6"
+    "vitest": "*"
   }
 }

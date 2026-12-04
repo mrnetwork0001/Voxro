@@ -152,9 +152,9 @@ export function mapTicket(v: LensTicket, inbox: InboxView | undefined, extra: { 
   const status = STATUS[t.status] ?? 'Pending';
   const claimed = t.status === TicketStatus.Claimed;
   const reply = claimed
-    ? { payload: extra.replyPayload, digest: digestOf(t.expectedReplyRef, hexToBytes(extra.replyPayload)), inboxIndex: t.replyInboxIndex, timestamp: t.replyTimestamp }
+    ? { payload: extra.replyPayload, digest: digestOf(t.expectedReplyRef, hexToBytes(extra.replyPayload)), inboxIndex: t.replyInboxIndex, timestamp: t.replyTimestamp, from: t.replyFrom }
     : extra.localReply
-      ? { payload: extra.localReply.payload, digest: digestOf(t.expectedReplyRef, hexToBytes(extra.localReply.payload)), inboxIndex: extra.localReply.inboxIndex, timestamp: extra.localReply.timestamp }
+      ? { payload: extra.localReply.payload, digest: digestOf(t.expectedReplyRef, hexToBytes(extra.localReply.payload)), inboxIndex: extra.localReply.inboxIndex, timestamp: extra.localReply.timestamp, ...(extra.localReply.from ? { from: extra.localReply.from } : {}) }
       : undefined;
   const split = splitBounty(t.amount);
   return {

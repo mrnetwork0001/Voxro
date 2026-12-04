@@ -3,7 +3,7 @@ import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const sdk = fileURLToPath(new URL('../sdk/src/index.ts', import.meta.url));
-for (const entry of ['telegram', 'mcp', 'gateway'].filter((e) => existsSync(`src/${e}.ts`))) {
+for (const entry of ['telegram', 'mcp', 'gateway', 'responder'].filter((e) => existsSync(`src/${e}.ts`))) {
   await build({
     entryPoints: [`src/${entry}.ts`],
     outfile: `dist/voxro-${entry}.mjs`,

@@ -13,12 +13,12 @@ import { href, type AppRouteId } from '../router.ts';
 import { useWallet } from '../wallet/wallet.tsx';
 import { openTour } from './Tour.tsx';
 import mark from '../assets/shieldsuite-mark.png';
-import { IconCard, IconCircuits, IconDirectory, IconGuide, IconInbox, IconLogout, IconPanelClose, IconPanelOpen, IconProver, IconPulse, IconStart, IconStudio, IconWallet, type Icon } from './icons.tsx';
+import { IconCard, IconCircuits, IconDirectory, IconGuide, IconInbox, IconLeaders, IconLogout, IconPanelClose, IconPanelOpen, IconProver, IconPulse, IconStart, IconStudio, IconWallet, type Icon } from './icons.tsx';
 
-const ICONS: Record<AppRouteId, Icon> = { start: IconStart, pulse: IconPulse, directory: IconDirectory, inbox: IconInbox, studio: IconStudio, card: IconCard, gallery: IconCircuits, prover: IconProver, receipt: IconProver };
+const ICONS: Record<AppRouteId, Icon> = { start: IconStart, pulse: IconPulse, directory: IconDirectory, leaders: IconLeaders, inbox: IconInbox, studio: IconStudio, card: IconCard, gallery: IconCircuits, prover: IconProver, receipt: IconProver };
 const GROUPS: Array<{ label: MsgKey | ''; ids: AppRouteId[] }> = [
   { label: '', ids: ['pulse'] },
-  { label: 'side.send', ids: ['directory'] },
+  { label: 'side.send', ids: ['directory', 'leaders'] },
   { label: 'side.receive', ids: ['start', 'inbox', 'card'] },
   { label: 'side.build', ids: ['studio'] },
   { label: 'side.verify', ids: ['gallery', 'prover'] },

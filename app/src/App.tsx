@@ -5,6 +5,7 @@ import { DEPLOYED } from './config.ts';
 import { useI18n, type MsgKey } from './i18n.tsx';
 import { ROUTES, href, useRoute } from './router.ts';
 import { Wordmark } from './components/Wordmark.tsx';
+import { AlertBanner } from './components/AlertBanner.tsx';
 import { Burger, Drawer, useDrawer } from './components/MobileNav.tsx';
 import { Sidebar, useMedia } from './components/Sidebar.tsx';
 import { Card } from './views/Card.tsx';
@@ -12,6 +13,7 @@ import { Directory } from './views/Directory.tsx';
 import { Gallery } from './views/Gallery.tsx';
 import { Inbox } from './views/Inbox.tsx';
 import { Landing } from './views/Landing.tsx';
+import { Leaders } from './views/Leaders.tsx';
 import { Prover } from './views/Prover.tsx';
 import { Pulse } from './views/Pulse.tsx';
 import { Receipt } from './views/Receipt.tsx';
@@ -21,7 +23,7 @@ import { Start } from './views/Start.tsx';
 import { Studio } from './views/Studio.tsx';
 import { useWallet } from './wallet/wallet.tsx';
 
-const VIEWS = { start: Start, pulse: Pulse, directory: Directory, inbox: Inbox, studio: Studio, card: Card, gallery: Gallery, prover: Prover, receipt: Receipt } as const;
+const VIEWS = { start: Start, pulse: Pulse, directory: Directory, leaders: Leaders, inbox: Inbox, studio: Studio, card: Card, gallery: Gallery, prover: Prover, receipt: Receipt } as const;
 
 function WalletButton() {
   const { t } = useI18n();
@@ -170,6 +172,7 @@ export function App() {
         <View arg={arg} />
       </main>
       <ChainBridge />
+      <AlertBanner />
       <Tour menu={phone ? (o) => (o ? drawer.show() : drawer.close()) : undefined} />
       <footer className="footer">
         <div className="footer-inner">

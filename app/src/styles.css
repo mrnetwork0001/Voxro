@@ -779,3 +779,11 @@ textarea.input { min-height: 120px; resize: vertical; font-family: var(--font-sa
 }
 .wallet-panel .btn { width: auto; flex: none; padding: 8px 12px; }
 .wallet-panel .wallet-addr, .wallet-panel .ok { white-space: nowrap; }
+
+/* app-wide paid-message alerts (TapeRelay) */
+.alert-stack { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
+.alert-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--paper-2, #111827); border: 1px solid var(--signal); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); animation: alert-in 0.28s ease-out; }
+.alert-main { flex: 1; min-width: 0; }
+.alert-title { font-weight: 600; }
+@keyframes alert-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 900px) { .alert-stack { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
