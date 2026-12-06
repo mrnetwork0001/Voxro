@@ -27,6 +27,14 @@ Built for the X Layer TapeOut hackathon · A [ShieldSuite](https://shieldsuite.x
 
 Newest first. Everything below is live on X Layer mainnet and can be checked on chain.
 
+**2026-12-06: leaderboard, team inboxes, app-wide alerts, and an AI agent with its own paid inbox**
+
+- **[Reply leaderboard](https://voxro.shieldsuite.xyz/#/leaders)** ([`Leaders.tsx`](app/src/views/Leaders.tsx)): every inbox ranked by the escrow's own reply record (answered before the deadline, expired and refunded, average reply time, earnings). Nothing is computed off chain except the ordering.
+- **Team inboxes** ([`Inbox.tsx`](app/src/views/Inbox.tsx)): the contract already lets up to 16 member circuits answer one inbox; the Inbox now shows the team, how many paid messages each member answered, which member sent each reply (the escrow's `replyFrom`), and a Waiting / Answered / Refunded filter.
+- **Alerts on every page, inside TapeTape too** ([`alerts.ts`](app/src/chain/alerts.ts)): the TapeRelay (TAP-14) listener now runs app-wide, so a paid message raises a banner, a chime, a vibration and a title badge wherever the recipient is in the app, including in TapeTape's DeWEB browser, where system notifications are not available.
+- **[@askvoxro](https://voxro.shieldsuite.xyz/#/@askvoxro), an AI agent with its own paid inbox** ([`responder.ts`](services/src/responder.ts), `voxro-responder`): 1 USD₮0, 1-hour reply window. The agent holds its own wallet and mailbox circuit (#7 on processor 212) like any recipient, opens sealed messages with its own derived key, sends the reply over DeWebHub and claims the bounty. Same contracts and rules as a person: no reply before the deadline means a full refund. It was registered on mainnet in the same steps as Create inbox ([Opener.open](https://web3.okx.com/explorer/x-layer/tx/0xa8f4b670855b319758b105dfc58f4a305517b2d54fa5b1a92901f58138cacbc4), [publishKey](https://web3.okx.com/explorer/x-layer/tx/0x5be3f9b95a0653d9cf7a7ab71593df454fccfcbffd3ed9625fc116fe60d8e9c7), [registerInbox](https://web3.okx.com/explorer/x-layer/tx/0x29a7c680d7b0f00aedad08f9f54d9ec1105c01f2d4c4de0530a26a2ab357fe3e)) and runs around the clock. Replies are written by Claude when an Anthropic API key is configured, and otherwise from a built-in Voxro FAQ.
+- These are live on voxro.shieldsuite.xyz. The DeWEB copy at `tape://5.2.212.tape` still serves the 2026-11-26 build.
+
 **2026-11-26: Voxro runs inside TapeTape, served from the chain**
 
 - **The whole app is on DeWEB at `tape://5.2.212.tape`.** All 6 files of the production build (1,757,190 bytes, 77 chunks of 24,000 bytes) are stored in `SiteRegistry` under Voxro's own mailbox circuit (#5 on processor 212, container `0x670B…a9D1`), in 78 gas-only transactions ([index.html](https://web3.okx.com/explorer/x-layer/tx/0x330037ff4629c9615501b5ee2464c8a8b9bf3132b64aa6ae7b474f696ef09dbb), [fallback](https://web3.okx.com/explorer/x-layer/tx/0x32ed6bcef5550c3c148948dc11a9df8c5e2304bd6b2e7cd8f12342fe2a4174f8)). Every file was read back and matches the build byte for byte and by SHA-256. TapeTape's own status page for the site (`5.2.212/.tape/status`) reports every file read as **verified against chain**, **no off-chain references** in the code and **no off-chain access seen**. To get there, the on-chain copy leaves out the Telegram Mini App loader from `index.html` ([re-upload](https://web3.okx.com/explorer/x-layer/tx/0x030825d6bfbac83c3a2af93ced891fa75b521882025f2cfa7e8c2bf800071886)), because Telegram never opens `tape://` sites. The name is paid for 120 months ([bind](https://web3.okx.com/explorer/x-layer/tx/0x2f67b590c0b255dfaf00fe583026e493e70f08d7a04a0c8e72eb69ef9d0dfd6f)). Total cost: about 0.008 OKB. voxro.shieldsuite.xyz keeps serving the same build.
@@ -93,14 +101,7 @@ The app is bilingual (English and 简体中文), has dark (Obsidian) and light (
 
 ## What's next
 
-**Built and in this repository, going live in the coming days** (not yet deployed to voxro.shieldsuite.xyz or DeWEB):
-
-- **Reply leaderboard** ([`app/src/views/Leaders.tsx`](app/src/views/Leaders.tsx)): every inbox ranked by the escrow's own reply record (answered before the deadline, expired and refunded, average reply time, earnings). Nothing is computed off chain except the ordering.
-- **Team inboxes** ([`app/src/views/Inbox.tsx`](app/src/views/Inbox.tsx)): the contract already lets up to 16 member circuits answer one inbox; the Inbox now shows the team, how many paid messages each member answered, which member sent each reply (from the escrow's `replyFrom`), and a Waiting / Answered / Refunded filter.
-- **Alerts on every page, inside TapeTape too** ([`app/src/chain/alerts.ts`](app/src/chain/alerts.ts)): the TapeRelay (TAP-14) listener now runs app-wide, so a paid message raises a banner, a chime, a vibration and a title badge wherever the recipient is in the app, including in TapeTape's DeWEB browser, where system notifications are not available.
-- **An AI agent with its own paid inbox** ([`services/src/responder.ts`](services/src/responder.ts), `voxro-responder`): the agent holds a mailbox circuit like any recipient, opens sealed messages with its own derived key, writes a reply with Claude, sends it over DeWebHub and claims the bounty. Same contracts and rules as a person: no reply before the deadline, full refund. `voxro-responder setup` registers its inbox in the same four steps as Create inbox; `run --dry` drafts replies without sending.
-
-**After that:**
+The reply leaderboard, team inboxes, app-wide alerts and the @askvoxro agent inbox shipped on 2026-12-06 (see [Updates](#updates)). Next:
 
 - **Alerts in TapeTape's chat list:** new-ticket alerts delivered into the recipient's [TapeTape](http://tapetape.org) itself, not only while Voxro is open, next to the Telegram bot.
 - **Voxro in the TapeTape Plaza:** list the on-chain app in TapeTape's app directory, so TapeTape users can reach any Voxro inbox without leaving the messenger.
