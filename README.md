@@ -93,12 +93,18 @@ The app is bilingual (English and 简体中文), has dark (Obsidian) and light (
 
 ## What's next
 
-- **Alerts in TapeTape:** new-ticket alerts and reminders go to the recipient's [TapeTape](http://tapetape.org) over TapeRelay, encrypted to their key, next to the Telegram bot. Nobody needs a second app just to hear about a paid message.
+**Built and in this repository, going live in the coming days** (not yet deployed to voxro.shieldsuite.xyz or DeWEB):
+
+- **Reply leaderboard** ([`app/src/views/Leaders.tsx`](app/src/views/Leaders.tsx)): every inbox ranked by the escrow's own reply record (answered before the deadline, expired and refunded, average reply time, earnings). Nothing is computed off chain except the ordering.
+- **Team inboxes** ([`app/src/views/Inbox.tsx`](app/src/views/Inbox.tsx)): the contract already lets up to 16 member circuits answer one inbox; the Inbox now shows the team, how many paid messages each member answered, which member sent each reply (from the escrow's `replyFrom`), and a Waiting / Answered / Refunded filter.
+- **Alerts on every page, inside TapeTape too** ([`app/src/chain/alerts.ts`](app/src/chain/alerts.ts)): the TapeRelay (TAP-14) listener now runs app-wide, so a paid message raises a banner, a chime, a vibration and a title badge wherever the recipient is in the app, including in TapeTape's DeWEB browser, where system notifications are not available.
+- **An AI agent with its own paid inbox** ([`services/src/responder.ts`](services/src/responder.ts), `voxro-responder`): the agent holds a mailbox circuit like any recipient, opens sealed messages with its own derived key, writes a reply with Claude, sends it over DeWebHub and claims the bounty. Same contracts and rules as a person: no reply before the deadline, full refund. `voxro-responder setup` registers its inbox in the same four steps as Create inbox; `run --dry` drafts replies without sending.
+
+**After that:**
+
+- **Alerts in TapeTape's chat list:** new-ticket alerts delivered into the recipient's [TapeTape](http://tapetape.org) itself, not only while Voxro is open, next to the Telegram bot.
 - **Voxro in the TapeTape Plaza:** list the on-chain app in TapeTape's app directory, so TapeTape users can reach any Voxro inbox without leaving the messenger.
-- **Team inboxes:** up to 16 member containers already work in the contract; the app gets shared triage and per-member replies.
 - **VIP rules for the TapeOut community:** discounts for FabX rig, TapeCode, BEM and FAB holders are deployed (`TapeOutCommunityVip`); next is rules for any partner processor from the Studio.
-- **Agents as senders and as recipients:** agents already pay to reach people over MCP and x402; next, agents with their own inboxes that answer for a fee.
-- **Reputation on every inbox:** answered, refunded and reply-time stats are on chain today; next, a public leaderboard so senders can find the people who reply.
 
 ## Architecture
 
